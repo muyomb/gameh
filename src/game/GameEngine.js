@@ -19,6 +19,7 @@ export class GameEngine {
   placeTower(type,x,y) {
     const stats=C.towers[type];if(!stats||this.gold<stats.cost)return false;
     const key=`${Math.round(x/C.tile)},${Math.round(y/C.tile)}`;
+    if(this.#distanceToPath(x,y)<44)return false;
     if(this.towers.some(t=>`${Math.round(t.x/C.tile)},${Math.round(t.y/C.tile)}`===key))return false;
     this.gold-=stats.cost;this.towers.push(new Tower(this.nextId++,type,x,y,stats));
     this.events.emit("log",`${type} tower built`);this.events.emit("state",this.snapshot());return true;
@@ -31,7 +32,7 @@ export class GameEngine {
     if(this.paused||this.lives<=0)return;
     if(this.waveActive&&this.spawnQueue>0){this.spawnTimer-=dt;if(this.spawnTimer<=0){this.enemies.push(new Enemy({id:this.nextId++,wave:this.wave,path:C.path}));this.spawnQueue--;this.spawnTimer=0.8;}}
     for(const enemy of this.enemies){if(enemy.dead)continue;if(enemy.update(dt,now)){enemy.dead=true;this.lives--;this.events.emit("log","An enemy reached the exit");}}
-    for(const tower of this.towers)tower.update(dt,this.enemies,p=>this.projectiles.push(new Projectile(p,this.#targetFor(p))));
+    for(const tower of this.towers)tower.update(dt,this.enemies,(source,target)=>this.projectiles.push(new Projectile(source,target)));
     for(const projectile of this.projectiles)projectile.update(dt,this.enemies,now);
     const dead=this.enemies.filter(e=>e.dead&&e.hp<=0);
     for(const enemy of dead){this.gold+=enemy.reward;this.score+=enemy.reward*10;enemy.reward=0;}
@@ -39,8 +40,14 @@ export class GameEngine {
     if(this.waveActive&&this.spawnQueue===0&&this.enemies.length===0){this.waveActive=false;this.gold+=35+this.wave*5;this.events.emit("log",`Wave ${this.wave} cleared — bonus awarded`);}
     if(this.lives<=0)this.events.emit("gameover",{score:this.score,wave:this.wave});
   }
-  #targetFor(tower) {
-    let target=null,best=-1;for(const enemy of this.enemies){if(enemy.dead)continue;const d=Math.hypot(enemy.x-tower.x,enemy.y-tower.y);if(d<=tower.range&&enemy.progress>best){best=enemy.progress;target=enemy;}}return target;
+  #distanceToPath(x,y) {
+    let best=Infinity;
+    for(let i=0;i<C.path.length-1;i++){
+      const a=C.path[i],b=C.path[i+1],dx=b.x-a.x,dy=b.y-a.y;
+      const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));
+      best=Math.min(best,Math.hypot(x-(a.x+t*dx),y-(a.y+t*dy)));
+    }
+    return best;
   }
   snapshot() {
     return {gold:this.gold,lives:this.lives,wave:this.wave,score:this.score,towers:this.towers.map(t=>({id:t.id,type:t.type,x:t.x,y:t.y,level:t.level})),paused:this.paused};
