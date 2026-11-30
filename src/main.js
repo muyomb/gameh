@@ -25,6 +25,9 @@ function frame(timestamp){
   requestAnimationFrame(frame);
 }
 async function boot(){
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("./service-worker.js").catch(error => logger.warn("Offline cache registration failed", error));
+  }
   try{const saved=await session.restore();if(saved)engine.restore(saved);}
   catch(error){logger.error("Could not restore local session",error);}
   document.getElementById("saveState").textContent="Local-only session";
