@@ -1,0 +1,8 @@
+{
+  "name":"GameH Offline Tower Defence",
+  "short_name":"GameH",
+  "start_url":"./",
+  "display":"standalone",
+  "background_color":"#0d1118",
+  "theme_color":"#10131c"
+}
