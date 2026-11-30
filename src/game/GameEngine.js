@@ -37,7 +37,11 @@ export class GameEngine {
     const dead=this.enemies.filter(e=>e.dead&&e.hp<=0);
     for(const enemy of dead){this.gold+=enemy.reward;this.score+=enemy.reward*10;enemy.reward=0;}
     this.enemies=this.enemies.filter(e=>!e.dead);this.projectiles=this.projectiles.filter(p=>!p.dead);
-    if(this.waveActive&&this.spawnQueue===0&&this.enemies.length===0){this.waveActive=false;this.gold+=35+this.wave*5;this.events.emit("log",`Wave ${this.wave} cleared — bonus awarded`);}
+    if(this.waveActive&&this.spawnQueue===0&&this.enemies.length===0){
+      this.waveActive=false;this.gold+=35+this.wave*5;
+      this.events.emit("log",`Wave ${this.wave} cleared — bonus awarded`);
+      if(this.wave>=C.totalWaves)this.events.emit("victory",{score:this.score,wave:this.wave});
+    }
     if(this.lives<=0)this.events.emit("gameover",{score:this.score,wave:this.wave});
   }
   #distanceToPath(x,y) {
@@ -81,6 +85,7 @@ export class GameEngine {
       const projectile=Object.assign(Object.create(Projectile.prototype),saved,{target,dead:false});
       delete projectile.targetId;this.projectiles.push(projectile);
     }
+    this.nextId=Math.max(this.nextId,Number(data.nextId)||1);
     this.paused=false;this.events.emit("state",this.snapshot());return true;
   }
 }
