@@ -50,12 +50,37 @@ export class GameEngine {
     return best;
   }
   snapshot() {
-    return {gold:this.gold,lives:this.lives,wave:this.wave,score:this.score,towers:this.towers.map(t=>({id:t.id,type:t.type,x:t.x,y:t.y,level:t.level})),paused:this.paused};
+    return {
+      gold:this.gold,lives:this.lives,wave:this.wave,score:this.score,
+      waveActive:this.waveActive,spawnQueue:this.spawnQueue,spawnTimer:this.spawnTimer,nextId:this.nextId,
+      towers:this.towers.map(t=>({id:t.id,type:t.type,x:t.x,y:t.y,level:t.level,cooldown:t.cooldown})),
+      enemies:this.enemies.map(e=>({id:e.id,segment:e.segment,x:e.x,y:e.y,maxHp:e.maxHp,hp:e.hp,speed:e.speed,reward:e.reward,progress:e.progress,slowUntil:e.slowUntil})),
+      projectiles:this.projectiles.filter(p=>!p.dead).map(p=>({x:p.x,y:p.y,targetId:p.target?.id, speed:p.speed,damage:p.damage,splash:p.splash,slow:p.slow,color:p.color,radius:p.radius})),
+      paused:this.paused
+    };
   }
   restore(data) {
     if(!data||!Array.isArray(data.towers))return false;
-    this.reset();this.gold=Number(data.gold)||0;this.lives=Number(data.lives)||C.initialLives;this.wave=Number(data.wave)||0;this.score=Number(data.score)||0;
-    for(const saved of data.towers){const stats=C.towers[saved.type];if(stats){const t=new Tower(saved.id,saved.type,saved.x,saved.y,stats);t.level=saved.level||1;this.towers.push(t);this.nextId=Math.max(this.nextId,t.id+1);}}
+    this.reset();this.gold=Number(data.gold)||0;this.lives=Number(data.lives)||C.initialLives;
+    this.wave=Number(data.wave)||0;this.score=Number(data.score)||0;this.waveActive=Boolean(data.waveActive);
+    this.spawnQueue=Math.max(0,Number(data.spawnQueue)||0);this.spawnTimer=Math.max(0,Number(data.spawnTimer)||0);
+    for(const saved of data.towers){
+      const stats=C.towers[saved.type];if(!stats)continue;
+      const tower=new Tower(saved.id,saved.type,saved.x,saved.y,stats);
+      tower.level=Math.max(1,Number(saved.level)||1);tower.cooldown=Math.max(0,Number(saved.cooldown)||0);
+      this.towers.push(tower);this.nextId=Math.max(this.nextId,Number(tower.id)+1||1);
+    }
+    const byId=new Map();
+    for(const saved of data.enemies??[]){
+      const enemy=new Enemy({id:saved.id,wave:this.wave,path:C.path});
+      Object.assign(enemy,{segment:saved.segment,x:saved.x,y:saved.y,maxHp:saved.maxHp,hp:saved.hp,speed:saved.speed,reward:saved.reward,progress:saved.progress,slowUntil:saved.slowUntil});
+      this.enemies.push(enemy);byId.set(enemy.id,enemy);this.nextId=Math.max(this.nextId,Number(enemy.id)+1||1);
+    }
+    for(const saved of data.projectiles??[]){
+      const target=byId.get(saved.targetId);if(!target)continue;
+      const projectile=Object.assign(Object.create(Projectile.prototype),saved,{target,dead:false});
+      delete projectile.targetId;this.projectiles.push(projectile);
+    }
     this.paused=false;this.events.emit("state",this.snapshot());return true;
   }
 }
