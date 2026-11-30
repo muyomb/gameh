@@ -20,9 +20,10 @@ export class UIController {
     this.el("debugToggle").onchange=e=>this.renderer.debug=e.target.checked;
   }
   #subscribe(){
-    this.events.on("state",()=>this.renderHUD());
+    this.events.on("state",()=>{this.renderHUD();this.renderSelection();});
     this.events.on("log",message=>this.log(message));
     this.events.on("gameover",data=>{this.el("overlayTitle").textContent="Game over";this.el("overlayText").textContent=`Score: ${data.score} · Wave: ${data.wave}`;this.el("overlay").classList.remove("hidden");this.engine.paused=true;});
+    this.events.on("victory",data=>{this.el("overlayTitle").textContent="Victory";this.el("overlayText").textContent=`All waves cleared · Score: ${data.score}`;this.el("overlay").classList.remove("hidden");this.engine.paused=true;});
   }
   renderHUD(){for(const [id,value] of Object.entries({gold:this.engine.gold,lives:this.engine.lives,wave:`${this.engine.wave} / ${C.totalWaves}`,enemyCount:this.engine.enemies.length,score:this.engine.score}))this.el(id).textContent=value;this.el("waveBtn").disabled=this.engine.waveActive||this.engine.wave>=C.totalWaves||this.engine.lives<=0;this.el("debugInfo").textContent=this.renderer.debug?JSON.stringify({fps:Math.round(this.fps||0),entities:this.engine.enemies.length+this.engine.towers.length+this.engine.projectiles.length},null,2):"";}
   renderSelection(){const t=this.engine.towers.find(x=>x.id===this.selectedId);this.el("selection").textContent=t?`${t.type} · Level ${t.level} · Damage ${Math.round(t.damage)} · Range ${Math.round(t.range)}`:"No tower selected";this.el("upgradeBtn").disabled=!t||this.engine.gold<100;}
