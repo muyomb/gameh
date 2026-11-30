@@ -10,10 +10,9 @@ export class Enemy {
     let remaining=this.speed*(now<this.slowUntil?0.55:1)*dt;
     while (remaining>0 && this.segment<this.path.length-1) {
       const target=this.path[this.segment+1], dx=target.x-this.x, dy=target.y-this.y, d=Math.hypot(dx,dy);
-      if (d<=remaining) { this.x=target.x; this.y=target.y; remaining-=d; this.segment++; }
-      else { this.x+=dx/d*remaining; this.y+=dy/d*remaining; remaining=0; }
+      if (d<=remaining) { this.x=target.x; this.y=target.y; remaining-=d; this.progress+=d; this.segment++; }
+      else { this.x+=dx/d*remaining; this.y+=dy/d*remaining; this.progress+=remaining; remaining=0; }
     }
-    this.progress=this.segment+(this.segment<this.path.length-1?distance(this,this.path[this.segment+1])/10000:0);
     return this.segment>=this.path.length-1;
   }
   takeDamage(amount, slow = 0, now = 0) { this.hp-=amount; if(slow) this.slowUntil=Math.max(this.slowUntil,now+1200); if(this.hp<=0)this.dead=true; return this.dead; }
