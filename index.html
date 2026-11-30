@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10131c">
+  <meta name="description" content="GameH — offline tower defence">
+  <title>GameH — Offline Tower Defence</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div><span class="eyebrow">GAMEH / OFFLINE</span><h1>Gold Tower Defence</h1></div>
+      <div class="top-actions"><span id="connection" class="status">Offline mode</span><button id="pauseBtn" class="secondary">Pause</button></div>
+    </header>
+    <section class="hud" aria-label="Game status">
+      <div><small>Gold</small><strong id="gold">300</strong></div>
+      <div><small>Lives</small><strong id="lives">20</strong></div>
+      <div><small>Wave</small><strong id="wave">0 / 10</strong></div>
+      <div><small>Enemies</small><strong id="enemyCount">0</strong></div>
+      <div><small>Score</small><strong id="score">0</strong></div>
+    </section>
+    <section class="game-layout">
+      <div class="board-wrap">
+        <canvas id="game" width="960" height="540" aria-label="Tower defence game board"></canvas>
+        <div id="overlay" class="overlay hidden"><strong id="overlayTitle">Paused</strong><span id="overlayText">Game paused</span></div>
+      </div>
+      <aside class="panel">
+        <section><h2>Build towers</h2><p class="muted">Choose a tower, then select an open tile.</p>
+          <div class="tower-list">
+            <button class="tower-choice selected" data-tower="arrow"><b>Arrow</b><span>75 gold · Fast</span></button>
+            <button class="tower-choice" data-tower="cannon"><b>Cannon</b><span>125 gold · Splash</span></button>
+            <button class="tower-choice" data-tower="frost"><b>Frost</b><span>100 gold · Slow</span></button>
+          </div>
+        </section>
+        <section class="controls">
+          <button id="waveBtn" class="primary">Start wave</button>
+          <button id="speedBtn" class="secondary">Speed: 1×</button>
+          <button id="saveBtn" class="secondary">Save now</button>
+          <button id="newBtn" class="danger">New game</button>
+        </section>
+        <section><h2>Selected tower</h2><div id="selection" class="selection muted">No tower selected</div><button id="upgradeBtn" class="secondary full" disabled>Upgrade (100 gold)</button></section>
+        <section><h2>Activity</h2><ol id="log" class="log" aria-live="polite"></ol></section>
+        <section class="debug"><label><input id="debugToggle" type="checkbox"> Debug overlay</label><pre id="debugInfo"></pre></section>
+      </aside>
+    </section>
+    <footer><span>Local save · No account · No PvP · No guilds</span><span id="saveState">Not saved yet</span></footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
